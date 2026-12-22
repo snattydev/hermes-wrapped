@@ -45,7 +45,9 @@ as the reference implementation.
    the example's personal text as if it were the user's.
 4. **Artwork** (`img/`, 8 backgrounds in the example) is optional: generate
    your own or remove the `bg=(...)` arguments.
-5. **Run the pipeline in order** (see below), then verify. Env overrides:
+5. **Run the pipeline in order** (see below) from the repo root — the scripts live
+   there, and `skill/hermes-wrapped/scripts/render.sh` is a bundled copy — then
+   verify. Env overrides:
    `CHROME=/path/to/chrome`, `FFMPEG`/`FFPROBE`, `WRAPPED_MUSIC=/path/track.mp3`,
    `WRAPPED_FONT_INTER`/`WRAPPED_FONT_MONO`, `HERMES_STATE_DB`. `build_video.py
    --no-music` builds a silent cut without needing a track.

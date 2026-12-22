@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build the Hermes Wrapped 2026 story cards as standalone HTML files.
 
-Every number on every card comes from data.json, produced by snapshot.py, so
-the deck can never contradict itself.
+Figures are templated from data.json (produced by snapshot.py, read-only), so a
+number quoted twice cannot disagree with itself. A few facts that do not live
+in the DB, plus the card copy and quotes, are hand-collected constants in this
+file — each one is commented with where it came from.
 """
 import json, os, pathlib, re
 
@@ -55,12 +57,13 @@ tok_seen = T["tok_in"] + T["cache_read"]
 RICE_TONS = round(tok_seen * 0.025 / 1_000_000)   # ~25 mg per grain of rice
 night_pct = round(T["night_msgs"] / T["messages"] * 100)
 terminal_share = round(DATA["tools"]["terminal"] / T["tool_calls"] * 100)
-SUBAGENTS = 88                                     # delegate_task rows
-CHILD_SESSIONS = DATA["sources"].get("subagent", 0)
-CRONS = 14
-REPOS = 35
-SKILLS_DISK = 424
-SKILLS_CREATED = 45
+# Hand-collected at snapshot time (2026-12-05); these do not live in state.db.
+SUBAGENTS = 88                                     # delegate_task rows in messages
+CHILD_SESSIONS = DATA["sources"].get("subagent", 0)  # sessions with source='subagent'
+CRONS = 14                                         # entries in ~/.hermes/cron/jobs.json
+REPOS = 35                                         # git repos under ~/Data and ~/agents
+SKILLS_DISK = 424                                  # find -L ~/.hermes/skills -name SKILL.md
+SKILLS_CREATED = 45                                # skills created during 2026
 
 BASE_CSS = f"""
 * {{ margin:0; padding:0; box-sizing:border-box; }}
@@ -339,7 +342,7 @@ card("07-tools", "07", f"""
   <div class="foot"><div>terminal gana por goleada</div><div>{terminal_share}% de todo</div></div>
 """, spread=True)
 
-# 08 ─ Top skills
+# 08 ─ Top skills (hand-collected count of skill_view calls at snapshot time)
 skills = [("hermes-agent", 209), ("memory-protocol", 91), ("obsidian", 65),
           ("hyprland-illogical-impulse-session", 65), ("vault-vector-search", 49),
           ("sao-live-roster", 49), ("hermes-model-provider-config", 48),

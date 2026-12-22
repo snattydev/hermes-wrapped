@@ -66,13 +66,13 @@ Texto sugerido para el sticker de la primera story:
 
 ## Reel / video
 
-`hermes-wrapped-2026.mp4` — 46,4 s, 1080×1920, con audio.
+`hermes-wrapped-2026.mp4` — 51,3 s, 1080×1920, con audio.
 Al subirlo como reel, Instagram pide 9:16 exacto: está bien así.
 Poné el audio al 100% y no le agregues música encima, ya tiene.
 
 Descripción del reel:
 
-    Un año de chats con mi agente, resumido en 46 segundos.
+    Un año de chats con mi agente, resumido en 51 segundos.
     Música: Ignite.
 
 ---
