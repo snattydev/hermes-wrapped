@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Hermes Wrapped video: beat-synced cards, hard cuts, optional music.
+"""Build the Hermes Wrapped video: hard cuts on the beat, optional music.
 
-Usage: python3 build_video.py [--no-music]
+Usage: python3 build_video.py [edition_dir] [--no-music]
   --no-music : silent video (no track needed)
   WRAPPED_MUSIC=/path/track.mp3 overrides the default ~/Downloads/Ignite.mp3
 
-No zoom: every card is a static frame. Motion comes only from the transitions,
-whose length is tied to the track's beat so each cut lands on the pulse.
+Cards are static stills; the cut length is tied to the track's beat.
 
 - Card duration = N_BEATS × beat, measured from the track itself.
 - Audio is loudness-normalised in two passes (single-pass loudnorm only
@@ -21,7 +20,8 @@ import shutil
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).parent
+_ARGS = [a for a in sys.argv[1:] if a != "--no-music"]
+ROOT = pathlib.Path(_ARGS[0] if _ARGS else "example").resolve()
 OUT = ROOT / "out"
 
 
@@ -107,7 +107,8 @@ subprocess.run([str(FF), "-y", *inputs,
                 str(ROOT / "_video_silent.mp4")], check=True)
 print("video ok", file=sys.stderr)
 
-final = ROOT / "hermes-wrapped-2026.mp4"
+YEAR = json.loads((ROOT / "data.json").read_text())["totals"]["last_ts"][:4]
+final = ROOT / f"hermes-wrapped-{YEAR}.mp4"
 
 if NO_MUSIC:
     # silent build: the video encode is already done, just drop the audio track

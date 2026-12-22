@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Build a scroll-snap viewer page and a contact sheet for Hermes Wrapped 2026."""
+"""Build a scroll-snap viewer page and a contact sheet for an edition.
+
+Usage: python3 make_viewer.py [edition_dir]   (default: example)
+"""
+import json
 import pathlib
+import sys
 from PIL import Image
 
-ROOT = pathlib.Path(__file__).parent
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "example").resolve()
+try:
+    TITLE = "Hermes Wrapped " + json.loads((ROOT / "data.json").read_text())["totals"]["last_ts"][:4]
+except Exception:
+    TITLE = "Hermes Wrapped"
 # skip the contact sheet itself, and keep the deck in card order
 SLIDES = sorted(p for p in (ROOT / "out").glob("*.png") if not p.name.startswith("00-"))
 
@@ -14,7 +23,7 @@ boxes = "".join(
 html = f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hermes Wrapped 2026</title>
+<title>{TITLE}</title>
 <style>
   html,body {{ margin:0; background:#05060f; color:#fff; font-family:system-ui,sans-serif; }}
   .feed {{ scroll-snap-type:y mandatory; overflow-y:auto; height:100vh; }}

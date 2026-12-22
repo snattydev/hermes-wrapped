@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Snapshot Hermes usage stats from state.db into data.json (read-only)."""
-import os, sqlite3, json, pathlib, datetime, collections
+import os, sqlite3, json, pathlib, datetime, collections, sys
 
-ROOT = pathlib.Path(__file__).parent
+# Usage: python3 snapshot.py [edition_dir]   (default: example)
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "example").resolve()
 # override with HERMES_STATE_DB=/path/to/state.db
 DB = pathlib.Path(os.environ.get("HERMES_STATE_DB", pathlib.Path.home() / ".hermes/state.db"))
 db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)

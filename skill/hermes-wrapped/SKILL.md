@@ -15,10 +15,11 @@ with every number read from the agent's SQLite state. Same ground-truth
 discipline as any live-state deliverable, but slide-shaped instead of
 map-shaped.
 
-The repository ships a complete worked example next to this skill: the
-author's 2026 edition (`data.json`, `build.py` with its card copy, `cards/`,
-`out/`, `ig/`, `img/`, `hermes-wrapped-2026.mp4`, bilingual READMEs). Treat it
-as the reference implementation.
+The repository ships a complete worked example under `example/`: the author's
+2026 edition (`data.json`, `build.py` with its card copy, `cards/`, `out/`,
+`ig/`, `img/`, `hermes-wrapped-2026.mp4`, bilingual READMEs). Treat it as the
+reference implementation — and copy the folder (`cp -r example my-wrapped`) to
+start your own.
 
 ## When to Use
 
@@ -35,22 +36,28 @@ as the reference implementation.
    `sqlite3 "file:$HOME/.hermes/state.db?mode=ro" ".tables"` and `.schema
    sessions` / `.schema messages` / `.schema session_model_usage`. Column names
    drift between Hermes versions; adapt queries if yours differ.
-2. **Snapshot**: `python3 snapshot.py` writes `data.json` (see
-   `references/data-sources.md` for the reads and the outside-the-DB items).
-3. **Adapt the copy.** The shipped `build.py` contains the author's 2026 copy
-   and a few hand-collected constants (`SUBAGENTS`, `CRONS`, `REPOS`,
+2. **Start an edition and snapshot it**: `cp -r example my-wrapped` (or work in
+   `example/` to reproduce the shipped deck), then `python3 snapshot.py
+   my-wrapped` writes `my-wrapped/data.json` (see `references/data-sources.md`
+   for the reads and the outside-the-DB items).
+3. **Adapt the copy.** `build.py` inside the edition contains the author's 2026
+   copy and a few hand-collected constants (`SUBAGENTS`, `CRONS`, `REPOS`,
    `SKILLS_DISK`, `SKILLS_CREATED`, the top-skills ranking, the era list, the
    quoted messages, the chip examples). Replace them with the user's own
    facts/quotes from the DB; drop any card you cannot source. Do not present
-   the example's personal text as if it were the user's.
+   the example's personal text as if it were the user's. The shipped copy has a
+   guard: if `data.json` is not the 2026 snapshot, `build.py` exits with an
+   explanation instead of mixing someone else's numbers with the example copy.
+   Delete the guard once the copy is the user's own.
 4. **Artwork** (`img/`, 8 backgrounds in the example) is optional: generate
    your own or remove the `bg=(...)` arguments.
-5. **Run the pipeline in order** (see below) from the repo root — the scripts live
-   there, and `skill/hermes-wrapped/scripts/render.sh` is a bundled copy — then
-   verify. Env overrides:
-   `CHROME=/path/to/chrome`, `FFMPEG`/`FFPROBE`, `WRAPPED_MUSIC=/path/track.mp3`,
-   `WRAPPED_FONT_INTER`/`WRAPPED_FONT_MONO`, `HERMES_STATE_DB`. `build_video.py
-   --no-music` builds a silent cut without needing a track.
+5. **Run the pipeline in order** (see below) from the repo root — every script
+   takes the edition directory as its first argument and lives at the repo root
+   (`skill/hermes-wrapped/scripts/render.sh` is a bundled copy of `render.sh`) —
+   then verify. Env overrides: `CHROME=/path/to/chrome`, `FFMPEG`/`FFPROBE`,
+   `WRAPPED_MUSIC=/path/track.mp3`, `WRAPPED_FONT_INTER`/`WRAPPED_FONT_MONO`,
+   `HERMES_STATE_DB`. `build_video.py <edition> --no-music` builds a silent cut
+   without needing a track.
 6. **Deliver** into a dedicated folder (e.g.
    `~/Documents/hermes-wrapped-<year>/`) and state absolute paths in chat; the
    user opens files themselves.
@@ -98,20 +105,33 @@ as the reference implementation.
 
 ## Pipeline (build order)
 
+An edition directory `<ed>` holds `data.json`, `build.py` and (optionally)
+`img/`; every output lands next to them. From the repo root:
+
+```bash
+python3 snapshot.py <ed>            # DB -> <ed>/data.json
+python3 <ed>/build.py               # -> <ed>/cards/NN-*.html
+./render.sh <ed>                    # -> <ed>/out/*.png
+python3 make_viewer.py <ed>         # -> <ed>/cards/index.html + contact sheet
+python3 export_instagram.py <ed>    # -> <ed>/ig/*.png
+WRAPPED_MUSIC=track.mp3 python3 build_video.py <ed>   # or --no-music
+```
+
 1. **Collect** (`references/data-sources.md`): batch ALL reads first, never
    interleave reads with writing. `snapshot.py` writes `data.json`.
-2. **Build**: `build.py` writes one HTML file per card to `cards/NN-slug.html`
-   at 1080x1920, shared CSS, numbers as `{tokens}` from `data.json`. Keep one
-   script generating all cards, not per-card files.
-3. **Render**: `./render.sh` loops headless Chrome over `cards/[0-9]*.html`
-   (not `*.html` — the viewer index would render into `out/` and contaminate
-   the video list and the contact sheet).
-4. **Viewer**: `make_viewer.py` builds `cards/index.html` (scroll-snap) and a
-   PIL contact sheet `out/00-contact-sheet.png`. Its slide list must exclude
-   `00-*` files, or re-running it puts the contact sheet inside itself.
-5. **Exports**: `export_instagram.py` re-renders the same cards at 4:5.
-6. **Encode**: `build_video.py` (see Video), `ffprobe` the result to confirm
-   duration and frame count.
+2. **Build**: the edition's `build.py` writes one HTML file per card to
+   `cards/NN-slug.html` at 1080x1920, shared CSS, numbers as `{tokens}` from
+   `data.json`. Keep one script generating all cards, not per-card files.
+3. **Render**: `./render.sh <ed>` loops headless Chrome over
+   `cards/[0-9]*.html` (not `*.html` — the viewer index would render into
+   `out/` and contaminate the video list and the contact sheet).
+4. **Viewer**: `make_viewer.py <ed>` builds `cards/index.html` (scroll-snap)
+   and a PIL contact sheet `out/00-contact-sheet.png`. Its slide list must
+   exclude `00-*` files, or re-running it puts the contact sheet inside itself.
+5. **Exports**: `export_instagram.py <ed>` re-renders the same cards at 4:5.
+6. **Encode**: `build_video.py <ed>` (see Video), `ffprobe` the result to
+   confirm duration and frame count. The MP4 is named after the year in
+   `data.json` (`hermes-wrapped-<year>.mp4`).
 7. **Verify**: `vision_analyze` the contact sheet with a concrete question
    (consistency, defects). Do not ship on one card alone.
 

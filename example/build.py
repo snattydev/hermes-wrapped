@@ -14,6 +14,20 @@ T = DATA["totals"]
 REC = DATA["records"]
 HAB = DATA["habits"]
 
+# ── example guard ─────────────────────────────────────────────────────────
+# This file is the author's 2026 edition: its copy, quotes, chip lists and
+# hand-collected constants are about HIS year. If data.json is not that same
+# snapshot (e.g. because you just ran snapshot.py against your own DB), the
+# deck would mix his words with your numbers. Stop until the copy is yours.
+if DATA.get("snapshot") != "2026-12-05T01:36:19" or T.get("messages") != 52910:
+    raise SystemExit(
+        "example/build.py is the author's 2026 WORKED EXAMPLE, and this edition's\n"
+        "data.json is not the 2026 snapshot anymore. Its card copy, quotes and\n"
+        "constants are not yours. Copy example/ to your own edition, rewrite the\n"
+        "text and constants in build.py for your own year, keep the numbers\n"
+        "templated from data.json, then delete this guard.\n"
+        "See README.md / skill/hermes-wrapped/SKILL.md ('Using this repository').")
+
 # Optional fonts: override with WRAPPED_FONT_INTER / WRAPPED_FONT_MONO.
 # If a file is missing the CSS falls back to the system sans/mono stack.
 FONT_INTER = os.environ.get("WRAPPED_FONT_INTER",
