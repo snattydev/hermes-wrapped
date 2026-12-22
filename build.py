@@ -470,8 +470,8 @@ card("14-telegraficos", "B2", f"""
     <span class="chip">.ñ</span>
   </div>
   <div class="spacer"></div>
-  <div class="lead">El más corto de todos fue <b class="mono" style="color:#fff">“.ñ”</b>.<br>
-  Tres teclas. Ni una letra útil. Y aun así te entendí.</div>
+  <div class="lead">Dos teclas, <b class="mono" style="color:#fff">“.ñ”</b>: punto y eñe.<br>
+  Ni una palabra, y aun así te entendí.</div>
   <div class="foot"><div>{HAB['under50']} mensajes de menos de 50 caracteres</div><div>1 de cada 4</div></div>
 """, extra_css="""
 .samples { display:flex; flex-wrap:wrap; gap:16px; }
