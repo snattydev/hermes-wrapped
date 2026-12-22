@@ -122,6 +122,8 @@ lecturas de la DB sobre las que se apoya.
   números sigan siendo el producto.
 - **Datos.** Las tarjetas 2026 citan mensajes reales de la base de Hermes del autor. Nada se
   editó para que quedara mejor.
+- ¿Trabajás con agentes de código? Leen [`AGENTS.md`](AGENTS.md).
+
 ## Licencia
 
 MIT — ver [LICENSE](LICENSE).

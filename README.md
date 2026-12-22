@@ -120,6 +120,8 @@ reads it relies on.
   numbers stay the product.
 - **Data.** The 2026 cards quote real messages from the author's own Hermes database. Nothing
   here was edited to look better.
+- Working with coding agents? They read [`AGENTS.md`](AGENTS.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
