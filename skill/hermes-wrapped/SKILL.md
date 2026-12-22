@@ -1,28 +1,57 @@
 ---
 name: hermes-wrapped
-version: 1.2.0
+version: 1.3.0
 author: Santi, Shinon
 license: MIT
-tags: [hermes, recap, wrapped, deck, render, video, grok-imagine]
+tags: [hermes, recap, wrapped, deck, render, video]
 description: "Use for Wrapped/recap asks: deck + MP4 from live state."
-metadata:
-  hermes:
-    tags: [hermes, recap, wrapped, deck, render, video, grok-imagine]
-    related_skills: [hermes-state-map, hermes-state-verification]
 ---
 
 # Hermes Wrapped (recap deck deliverable)
 
-How to build the yearly Wrapped-style recap Santi asks for: a vertical
-1080x1920 card deck (PNG per card), a concatenated MP4, and an HTML viewer,
-with every number read live from Hermes state. Same ground-truth discipline
-as `hermes-state-map`, but slide-shaped instead of map-shaped.
+Build a yearly Wrapped-style recap of Hermes Agent usage: a vertical 1080x1920
+card deck (PNG per card), a beat-cut MP4, a scroll viewer and social exports,
+with every number read from the agent's SQLite state. Same ground-truth
+discipline as any live-state deliverable, but slide-shaped instead of
+map-shaped.
+
+The repository ships a complete worked example next to this skill: the
+author's 2026 edition (`data.json`, `build.py` with its card copy, `cards/`,
+`out/`, `ig/`, `img/`, `hermes-wrapped-2026.mp4`, bilingual READMEs). Treat it
+as the reference implementation.
 
 ## When to Use
 
-- User asks for a Wrapped/Recap/year-in-review of Hermes (Spotify Wrapped,
-  YouTube Music Recap style)
-- A previous Wrapped exists and the user asks to update or extend it
+- The user asks for a Wrapped / Recap / year-in-review of Hermes (Spotify
+  Wrapped, YouTube Music Recap style).
+- A previous Wrapped exists and the user wants it updated or extended.
+- Someone hands you this repository and asks you to build their own Wrapped:
+  read "Using this repository" below first.
+
+## Using this repository (agent quickstart)
+
+1. **Read the state first.** Default DB is `~/.hermes/state.db` (override:
+   `HERMES_STATE_DB=/path/state.db`). Inspect it read-only:
+   `sqlite3 "file:$HOME/.hermes/state.db?mode=ro" ".tables"` and `.schema
+   sessions` / `.schema messages` / `.schema session_model_usage`. Column names
+   drift between Hermes versions; adapt queries if yours differ.
+2. **Snapshot**: `python3 snapshot.py` writes `data.json` (see
+   `references/data-sources.md` for the reads and the outside-the-DB items).
+3. **Adapt the copy.** The shipped `build.py` contains the author's 2026 copy
+   and a few hand-collected constants (`SUBAGENTS`, `CRONS`, `REPOS`,
+   `SKILLS_DISK`, `SKILLS_CREATED`, the top-skills ranking, the era list, the
+   quoted messages, the chip examples). Replace them with the user's own
+   facts/quotes from the DB; drop any card you cannot source. Do not present
+   the example's personal text as if it were the user's.
+4. **Artwork** (`img/`, 8 backgrounds in the example) is optional: generate
+   your own or remove the `bg=(...)` arguments.
+5. **Run the pipeline in order** (see below), then verify. Env overrides:
+   `CHROME=/path/to/chrome`, `FFMPEG`/`FFPROBE`, `WRAPPED_MUSIC=/path/track.mp3`,
+   `WRAPPED_FONT_INTER`/`WRAPPED_FONT_MONO`, `HERMES_STATE_DB`. `build_video.py
+   --no-music` builds a silent cut without needing a track.
+6. **Deliver** into a dedicated folder (e.g.
+   `~/Documents/hermes-wrapped-<year>/`) and state absolute paths in chat; the
+   user opens files themselves.
 
 ## Always-on rules
 
@@ -39,85 +68,67 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
   "tres teclas" for a two-character message, and an "el más corto" that a
   one-character message disproved). Verify the claim, not just the numbers
   around it.
+- **Facts outside the DB are named constants.** Crons, local repos, skills on
+  disk, delegate counts, rankings — keep each as a single constant at the top
+  of `build.py` with a comment saying where it came from, and state in the
+  README which figures are constants vs regenerated.
+- **No unsourced counts.** If a count has no snapshot source (old chip
+  frequencies, per-word totals), show the item without the number.
 - When a figure is a subset of one quoted on another card, qualify it in
   the card copy (e.g. "SESIONES HIJAS de N"): a bare subset reads as a
   contradiction in every later review pass, human and vision alike.
 - Every deliverable is regenerated together: a text patch to `build.py`
   without re-render + re-encode ships stale PNGs/video. Any change =
-  `build.py -> render -> viewer -> encode` in that order, then verify.
+  `build.py -> render -> viewer -> exports -> encode` in that order, then
+  verify.
 - Read-only access only: open the DB with the `?mode=ro` URI. A recap reads
   history; it never mutates state.
-- Card copy: rioplatense, humorous, self-aware, honest with the numbers
-  (including unflattering ones). No emojis. Persona name goes in the footer.
-- Deliver under `~/Documents/hermes-wrapped-<year>/` and state absolute
-  paths in chat; the user opens files themselves.
-- Artwork: generate with the Grok Imagine tool (`grok-imagine-image`, found
-  via tool_search). Ask for several candidates per concept, inspect each with
-  `vision_analyze` before using, and put a dark veil (rgba black ~0.5) behind
-  the text — the art is background, the numbers are the product. Expect
-  some generations to be unusable; batch attempts instead of retrying one
-  at a time.
+- Card copy: write in the user's language and register, humorous,
+  self-aware, honest with the numbers (including unflattering ones). No
+  emojis unless the user uses them or asks. A signature/credit line goes in
+  the footer.
+- Artwork: if the environment can generate images (e.g. `tool_search` ->
+  `image_generate` or a Grok Imagine tool), ask for several candidates per
+  concept, inspect each with `vision_analyze` before using, and put a dark
+  veil (rgba black ~0.5) behind the text — the art is background, the numbers
+  are the product. Expect some generations to be unusable; batch attempts
+  instead of retrying one at a time.
 
 ## Pipeline (build order)
 
-1. **Collect** (`references/data-sources.md` has the reads): batch ALL
-   reads first, never interleave reads with writing. Write `data.json`.
+1. **Collect** (`references/data-sources.md`): batch ALL reads first, never
+   interleave reads with writing. `snapshot.py` writes `data.json`.
 2. **Build**: `build.py` writes one HTML file per card to `cards/NN-slug.html`
-   at 1080x1920, shared CSS, numbers as `{tokens}` from data.json. Keep one
+   at 1080x1920, shared CSS, numbers as `{tokens}` from `data.json`. Keep one
    script generating all cards, not per-card files.
-3. **Render**: `scripts/render.sh` loops headless Chrome over
-   `cards/[0-9]*.html` (not `*.html` — the viewer index would render into
-   `out/` and contaminate the video list and the contact sheet).
+3. **Render**: `./render.sh` loops headless Chrome over `cards/[0-9]*.html`
+   (not `*.html` — the viewer index would render into `out/` and contaminate
+   the video list and the contact sheet).
 4. **Viewer**: `make_viewer.py` builds `cards/index.html` (scroll-snap) and a
-   PIL contact sheet `out/00-contact-sheet.png`.
-5. **Encode** (`# video` below), `ffprobe` the result to confirm duration
-   and frame count.
-6. **Verify**: `vision_analyze` the contact sheet with a concrete question
+   PIL contact sheet `out/00-contact-sheet.png`. Its slide list must exclude
+   `00-*` files, or re-running it puts the contact sheet inside itself.
+5. **Exports**: `export_instagram.py` re-renders the same cards at 4:5.
+6. **Encode**: `build_video.py` (see Video), `ffprobe` the result to confirm
+   duration and frame count.
+7. **Verify**: `vision_analyze` the contact sheet with a concrete question
    (consistency, defects). Do not ship on one card alone.
 
 ## Video
 
-- Concat the card PNGs with the ffmpeg concat demuxer: a `file` line + a
-  `duration` line per card, then repeat the LAST file one more time — concat
-  holds the final frame only if it is listed again.
-- Encode: `-vf scale=1080:1920:flags=lanczos,fps=30,format=yuv420p -c:v
-  libx264 -crf 20 -movflags +faststart`. Use the bundled ffmpeg under
-  `~/.hermes/tools/` if the system one is missing.
-- Delete intermediate PNGs only after the video re-encoded from them.
-
-## Audio track (user supplies music)
-
-- Pick the window yourself from the user's file: measure loudness per
-  ~5 s segment (`volumedetect` or `astats`) and start after the intro.
-  Track heads often open 10+ dB quieter than the body; starting at 0 s
-  makes half the video feel nearly silent even though the file plays.
-- Sync card cuts to the tempo, not a fixed 2.6 s grid: detect BPM by
-  autocorrelation of the onset envelope over ~40 s (numpy only, no
-  external dependency), then set per-card duration = N beats. Cuts off
-  the pulse read as amateur no matter how good the cards are.
-- Loudness is a two-pass job: run `loudnorm=I=-14:TP=-1.5` once and feed
-  its `measured_*` values back into a second pass. A single loudnorm
-  pass under-measures a short video and lands several dB below target.
-  Verify with the `ebur128` filter on the OUTPUT: I must read ~-14 LUFS,
-  never trust the encode command as proof of loudness.
-- Mux explicitly: when adding `-i track.mp3` to a concat video input,
-  pass `-map 0:v -map 1:a`. Default stream selection can pick the video
-  stream twice and drop the audio entirely. After muxing, `ffprobe
-  -show_entries stream=codec_name` must list BOTH h264 and aac; a
-  duration check alone passes on a silent file.
-
-## Camera motion (still-image video)
-
-- **No zoom, and no transitions either.** Santi rejected both: `zoompan` looks
-  cheap on dark UI cards and the `xfade` set looked worse than nothing. Ship
-  hard cuts.
-- What makes hard cuts land is the exact frame length, not the effect. Snap
-  every card to an integer frame count and let the cut fall on the beat.
+- Static stills, **hard cuts on the beat**: no `zoompan`, no `xfade`
+  transitions (both were tried and rejected in review — zoom looks cheap on
+  dark UI cards, the transition set looks worse than nothing).
+- What makes hard cuts land is the exact frame length: snap every card to an
+  integer frame count (`HOLD_F = round(N_BEATS * beat * FPS)`) and let the
+  cut fall on the beat.
+- One `-loop 1 -t HOLD -i card.png` input per card, then a filter chain per
+  card: `scale=1080:1920:flags=lanczos,setsar=1,fps=30,
+  trim=end_frame={HOLD_F},setpts=N/FRAME_RATE/TB,format=yuv420p`, concatenated
+  with `concat=n=N:v=1:a=0`. Assert `total_frames == N * HOLD_F`.
 - **`-t` on a looped still overshoots by one frame per card.** `-loop 1 -t 2.7`
   at 30 fps yields 82 frames, not 81. Across 19 cards that is 19 extra frames
-  (~0.63 s) and the last cut drifts almost a full beat off the music. Trim
-  explicitly: `trim=end_frame={HOLD_F},setpts=N/FRAME_RATE/TB`, and assert
-  `total_frames == n * HOLD_F`.
+  (~0.63 s) and the last cut drifts almost a full beat off the music. That is
+  why the explicit `trim=end_frame=` is there.
 - Verify by decoding the whole video to tiny grayscale frames in one pass
   (`-vf scale=54:96,format=gray -f rawvideo -`), diffing consecutive frames,
   and requiring every segment to equal `HOLD_F`. Pick cuts with an adaptive
@@ -128,12 +139,35 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
   `-ss` after `-i`, or select with `-vf select=eq(n\,N)`.
 - Compare decoded pixels, not file hashes: bytes differ from compression noise
   alone. Require `abs(a-b).mean() < 0.5` on an 8-bit luma array.
+- If the system ffmpeg is missing, Hermes bundles one under
+  `~/.hermes/tools/`; `build_video.py` falls back to it.
+
+## Audio track (user supplies music)
+
+- Pick the window yourself from the user's file: measure loudness per
+  ~5 s segment (`volumedetect` or `astats`) and start after the intro.
+  Track heads often open 10+ dB quieter than the body; starting at 0 s
+  makes half the video feel nearly silent even though the file plays.
+- Sync card cuts to the tempo, not a fixed 2.6 s grid: detect BPM by
+  autocorrelation of the onset envelope over ~40 s (pure python is enough; no
+  numpy or librosa), then set per-card duration = N beats. Cuts off the pulse
+  read as amateur no matter how good the cards are.
+- Loudness is a two-pass job: run `loudnorm=I=-14:TP=-1.5` once and feed
+  its `measured_*` values back into a second pass. A single loudnorm
+  pass under-measures a short video and lands several dB below target.
+  Verify with the `ebur128` filter on the OUTPUT: I must read ~-14 LUFS,
+  never trust the encode command as proof of loudness.
+- Mux explicitly: when adding `-i track.mp3` to a video input, pass
+  `-map 0:v:0 -map 1:a:0`. Default stream selection can pick the video
+  stream twice and drop the audio entirely. After muxing, `ffprobe
+  -show_entries stream=codec_name` must list BOTH h264 and aac; a
+  duration check alone passes on a silent file.
 
 ## Card layout: avoiding clutter and dead space
 
 - One `pill` label at the top, then one big number, then one `lead`
   paragraph. Do NOT stack pill + kicker + date + number: four labels in the
-  top third is the clutter pattern the user flags. Fold the date into the
+  top third is the clutter pattern reviewers flag. Fold the date into the
   sentence ("mensajes el 21 de septiembre").
 - Check for dead vertical space numerically before shipping: scan the luma
   array for ink rows (ink above a threshold), collect contiguous runs, and
@@ -151,7 +185,7 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
   cards, taking the deck from 570-950px holes to a 266px average.
 - The real clutter signature is not "too many elements": it is content packed
   into the top 40-50% with a dead bottom and the footer floating alone. Vision
-  QA calls that "minimal and clean" while the user calls it cluttered, so
+  QA calls that "minimal and clean" while a human calls it cluttered, so
   measure instead of asking.
 - One deliberate exception: keep a gap on the closing card if it separates two
   sections (learnings vs "how it started"). There the air is structure, not a
@@ -181,11 +215,12 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
 
 - Verify flagged figures against `data.json`, not against the vision
   transcript: the vision model misreads digits and words in dense cards
-  (counts, slugs, names), so an OCR-seen "465" or "EUGED" may be a correct
-  485 or eugeo on disk. The vision pass finds layout problems; the data
-  file is the truth for values.
-- Timestamps in the DB are snowflake milliseconds; convert to local time for
-  hour-of-day and date aggregates, and state the timezone in the card.
+  (counts, slugs, names), so an OCR-seen "465" may be a correct 485 on disk.
+  The vision pass finds layout problems; the data file is the truth for
+  values.
+- Timestamps in the DB are snowflake milliseconds in some tables; convert to
+  local time for hour-of-day and date aggregates, and state the timezone in
+  the card.
 - Two counting paths give different `tool_calls`: `role='tool'` rows vs
   `tool_calls` inside assistant messages. Pick one and use it for every card;
   a deck with 19.495 on one slide and 31.086 on another gets caught in review.
@@ -194,42 +229,34 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
 - A music file with an embedded cover stream (common on MP3 from download
   sites) kills AAC encode with `Qavg: nan` unless the filter chain starts with
   `-vn`.
-- There is no `playwright` python module and no numpy in the agent venv; Chrome
-  headless + PIL is the working path. For tempo detection, onset
-  autocorrelation over 8 kHz mono PCM in pure python is fast enough.
+- The scripts are stdlib + Pillow only: do not reach for numpy, librosa or
+  playwright. Chrome headless + PIL is the working path, and onset
+  autocorrelation over 8 kHz mono PCM in pure python is fast enough for tempo.
 - Chrome headless screenshots are static: `--virtual-time-budget=4000` is
-  enough for CSS-only cards; any JS-driven card needs the browser loop from
-  `hermes-state-map` instead.
+  enough for CSS-only cards; any JS-driven card needs a real browser loop.
 - The state DB is not immutable: after a snapshot, maintenance can prune or
   re-timestamp rows (months shift, totals drop). A published deck's truth is
   its frozen `data.json`; never re-derive a published card from the live DB
-  later. And never hard-code chip counts ("hola ×27") that are not in
-  `data.json` — if a count has no snapshot source, show the item without the
-  number.
+  later.
 - Subset wordings need the same care as numbers: "una sola palabra" over
   chips like `2` or `.ñ` is a contradiction a reader catches; qualify it
   ("…o casi") or fix the label.
 
-## Publishing the deck
+## Publishing a deck
 
-- The canonical public copy lives in `snattydev/hermes-wrapped` (bilingual READMEs, skill under
-  `skill/`, generated deck + silent MP4). Keep the skill copy there in sync when this file changes.
-- Never publish the music cut: recap tracks are commercial (the 2026 one used "Ignite" by Eir Aoi,
-  Sony). Ship a silent MP4 (`ffmpeg -i full.mp4 -c:v copy -an -movflags +faststart out.mp4`) and keep
-  `build_video.py --no-music` working; the user's full cut stays local.
-- Generated HTML must reference assets relatively (`../img/...`), not `file:///home/...`: absolute
-  paths committed to a repo break on every other machine.
-- READMEs go bilingual (README.md EN default + README_ES.md) and state honestly which figures are
-  hand-collected constants in `build.py` vs regenerated from `data.json`.
-- After publishing, a fix regenerates BOTH copies in one pass: patch
+- Never publish the music cut: recap tracks are usually commercial. Ship a
+  silent MP4 (`ffmpeg -i full.mp4 -c:v copy -an -movflags +faststart out.mp4`)
+  and keep `build_video.py --no-music` working; the full cut stays local.
+- Generated HTML must reference assets relatively (`../img/...`), not
+  `file:///home/...`: absolute paths committed to a repo break on every other
+  machine.
+- State honestly in the README which figures are hand-collected constants in
+  `build.py` vs regenerated from `data.json`. Keep the README pair bilingual
+  if the project supports it (README.md EN + README_ES.md is the upstream
+  convention).
+- If a fix lands after publishing, regenerate BOTH copies in one pass: patch
   `build.py` in the repo, run the full pipeline plus `build_video.py
-  --no-music`, commit and push; then `rsync -a --delete --exclude .git
-  repo/ ~/Documents/hermes-wrapped-<year>/` and re-run
+  --no-music`, commit and push; then sync the deliverable folder
+  (`rsync -a --delete --exclude .git repo/ <deliverable>/`) and re-run
   `WRAPPED_MUSIC=<track> python3 build_video.py` there for the full cut.
-  The Documents folder is the copy the user posts; fixing only one copy
-  ships a stale video to whichever end got missed.
-
-## Related skills
-
-- `hermes-state-map` — same live-read discipline for map-shaped deliverables
-- `hermes-state-verification` — proving a Hermes state change landed
+  Fixing only one copy ships a stale video to whichever end got missed.

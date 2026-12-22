@@ -109,7 +109,8 @@ two-pass loudnorm, explicit stream mapping), the layout lessons (measure ink run
 space, `spread` mode instead of per-card hacks), the 4:5 export rule (reflow, don't crop) and
 the pitfalls (two counting paths for tool calls, snowflake timestamps, vision OCR drift).
 [`references/data-sources.md`](skill/hermes-wrapped/references/data-sources.md) lists the DB
-reads it relies on.
+reads it relies on. The skill opens with a "Using this repository" quickstart: hand this repo to
+any agent, point it at that file, and it can build your own edition.
 
 ## Notes
 

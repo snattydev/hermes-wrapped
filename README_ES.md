@@ -111,7 +111,8 @@ antes del AAC, loudnorm en dos pasadas, mapeo explícito de streams), las leccio
 la regla del export 4:5 (recomponer, no recortar) y las trampas (dos caminos de conteo para
 tool calls, timestamps snowflake, drift de OCR en visión).
 [`references/data-sources.md`](skill/hermes-wrapped/references/data-sources.md) lista las
-lecturas de la DB sobre las que se apoya.
+lecturas de la DB sobre las que se apoya. La skill arranca con un quickstart "Using this
+repository": le pasás el repo a cualquier agente, le señalás ese archivo y arma tu propia edición.
 
 ## Notas
 
