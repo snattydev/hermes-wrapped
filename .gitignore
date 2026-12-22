@@ -1,0 +1,27 @@
+# Dependencies & build output
+__pycache__/
+*.pyc
+*.log
+
+# Secrets & local state
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Local media / intermediates (not shipped: copyrighted tracks, temp encodes)
+*.mp3
+*.m4a
+_video_silent.mp4
+_music.m4a
+ig/_tmp_*
+
+# OS & editors
+.DS_Store
+.idea/
+*.swp

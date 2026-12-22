@@ -1,0 +1,89 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>@font-face { font-family:'Inter'; src:url('file:///usr/local/share/fonts/i/Inter_VariableFont_opsz,wght.ttf'); font-weight:100 900; }
+@font-face { font-family:'Mono'; src:url('file:///usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf'); font-weight:400; }
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1080px; height:1920px; overflow:hidden; }
+body {
+  font-family:'Inter',system-ui,sans-serif;
+  background:#080a16; color:#fff;
+  -webkit-font-smoothing:antialiased;
+}
+.card {
+  position:relative; width:1080px; height:1920px; overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #2a1e63 0%, #0b0d1e 45%, #05060f 100%);
+  display:flex; flex-direction:column;
+}
+.bg { position:absolute; inset:0; background-size:cover; background-position:center; opacity:.5; filter:blur(1px) saturate(1.05); }
+.bg.dim { opacity:.22; filter:blur(3px) saturate(.9); }
+.veil { position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,6,15,.90) 0%, rgba(5,6,15,.66) 34%, rgba(5,6,15,.80) 62%, rgba(5,6,15,.97) 100%); }
+.grid { position:absolute; inset:0; opacity:.13;
+  background-image:linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),
+                   linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px);
+  background-size:90px 90px;
+  mask-image:radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 78%);
+}
+.content { position:relative; z-index:3; display:flex; flex-direction:column; height:100%; padding:96px 78px 88px; }
+/* Vertical rhythm: a single .spacer used to dump all the slack into one hole,
+   which is what read as "cluttered at the top, empty at the bottom". Spacers
+   are now compressed and the slack is shared between them. */
+.spacer { flex:1 1 0; min-height:0; }
+.content > .spacer ~ .spacer { flex:2 1 0; }
+/* spread: distribute the blocks evenly instead of parking all slack in one gap */
+.content.spread { justify-content:space-between; }
+.content.spread > .spacer { flex:0 0 0; min-height:0; }
+.content.spread > * { flex:0 0 auto; }
+.top { display:flex; align-items:center; justify-content:space-between; }
+.brand { display:flex; align-items:center; gap:16px; }
+.dot { width:16px; height:16px; border-radius:50%; background:#8b7bff; box-shadow:0 0 24px 6px rgba(139,123,255,.7); }
+.brand span { font-family:'Mono',ui-monospace,monospace; font-size:26px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.78); }
+.step { font-family:'Mono',ui-monospace,monospace; font-size:26px; letter-spacing:.14em; color:rgba(255,255,255,.42); }
+.spacer { flex:1; }
+.pill {
+  display:inline-flex; align-items:center; gap:14px; align-self:flex-start;
+  font-family:'Mono',ui-monospace,monospace; font-size:26px; letter-spacing:.18em; text-transform:uppercase;
+  color:#0a0b16; background:#eef0ff; border-radius:999px; padding:14px 30px;
+}
+.pill.ghost { background:rgba(255,255,255,.09); color:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.18); }
+.kicker { font-family:'Mono',ui-monospace,monospace; font-size:30px; letter-spacing:.24em; text-transform:uppercase; color:rgba(255,255,255,.55); }
+h1 { font-size:126px; line-height:.94; letter-spacing:-.045em; font-weight:800; }
+h2 { font-size:92px; line-height:.96; letter-spacing:-.04em; font-weight:800; }
+.lead { font-size:44px; line-height:1.32; color:rgba(255,255,255,.72); font-weight:400; max-width:880px; }
+.huge { font-family:'Inter',system-ui,sans-serif; font-weight:800; letter-spacing:-.055em; line-height:.82; }
+.mono { font-family:'Mono',ui-monospace,monospace; }
+.grad { background:linear-gradient(100deg,#9d8bff 0%,#66e0ff 42%,#ff9ad5 78%,#ffd479 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent; }
+.foot { display:flex; align-items:flex-end; justify-content:space-between; gap:30px;
+  border-top:1px solid rgba(255,255,255,.14); padding-top:30px; margin-top:44px;
+  flex:0 0 auto; }
+.foot div { font-family:'Mono',ui-monospace,monospace; font-size:23px; letter-spacing:.1em; color:rgba(255,255,255,.4); text-transform:uppercase; }
+.rows { display:flex; flex-direction:column; gap:0; }
+.row { display:flex; align-items:center; gap:28px; padding:26px 0; border-bottom:1px solid rgba(255,255,255,.10); }
+.row .rank { font-family:'Mono',ui-monospace,monospace; font-size:40px; color:rgba(255,255,255,.35); width:78px; }
+.row .name { font-family:'Mono',ui-monospace,monospace; font-size:42px; letter-spacing:-.01em; flex:1; }
+.row .val { font-family:'Mono',ui-monospace,monospace; font-size:40px; color:rgba(255,255,255,.72); }
+.era { display:flex; gap:26px; padding:24px 0; border-bottom:1px solid rgba(255,255,255,.10); }
+.era .when { font-family:'Mono',ui-monospace,monospace; font-size:27px; color:#8b7bff; width:172px; flex:0 0 172px; letter-spacing:.04em; padding-top:8px; }
+.era .what b { display:block; font-size:40px; font-weight:700; letter-spacing:-.02em; }
+.era .what span { font-size:29px; color:rgba(255,255,255,.6); line-height:1.3; }
+</style></head>
+<body><div class="card">
+
+<div class="veil"></div>
+<div class="grid"></div>
+<div class="content spread">
+  <div class="top">
+    <div class="brand"><div class="dot"></div><span>Hermes Wrapped</span></div>
+    <div class="step">07</div>
+  </div>
+
+  <div class="pill ghost">Top herramientas</div>
+  <div style="height:16px"></div>
+  <div class="lead">Lo que más usé para resolverte la vida.</div>
+  <div style="height:40px"></div>
+  <div class="rows"><div class="row"><div class="rank">1</div><div class="name">terminal</div><div class="val">10.348</div></div><div class="row"><div class="rank">2</div><div class="name">read_file</div><div class="val">5.021</div></div><div class="row"><div class="rank">3</div><div class="name">skill_view</div><div class="val">2.667</div></div><div class="row"><div class="rank">4</div><div class="name">search_files</div><div class="val">2.319</div></div><div class="row"><div class="rank">5</div><div class="name">execute_code</div><div class="val">1.965</div></div><div class="row"><div class="rank">6</div><div class="name">patch</div><div class="val">1.765</div></div><div class="row"><div class="rank">7</div><div class="name">write_file</div><div class="val">1.176</div></div><div class="row"><div class="rank">8</div><div class="name">web_search</div><div class="val">1.145</div></div></div>
+  <div class="spacer"></div>
+  <div class="foot"><div>terminal gana por goleada</div><div>33% de todo</div></div>
+
+</div></div></body></html>
