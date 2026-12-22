@@ -13,7 +13,7 @@ metadata:
 
 # Hermes Wrapped (recap deck deliverable)
 
-How to build the yearly Wrapped-style recap the user asks for: a vertical
+How to build the yearly Wrapped-style recap Santi asks for: a vertical
 1080x1920 card deck (PNG per card), a concatenated MP4, and an HTML viewer,
 with every number read live from Hermes state. Same ground-truth discipline
 as `hermes-state-map`, but slide-shaped instead of map-shaped.
@@ -100,7 +100,7 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
 
 ## Camera motion (still-image video)
 
-- **No zoom, and no transitions either.** The user rejected both: `zoompan` looks
+- **No zoom, and no transitions either.** Santi rejected both: `zoompan` looks
   cheap on dark UI cards and the `xfade` set looked worse than nothing. Ship
   hard cuts.
 - What makes hard cuts land is the exact frame length, not the effect. Snap
@@ -192,6 +192,18 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
 - Chrome headless screenshots are static: `--virtual-time-budget=4000` is
   enough for CSS-only cards; any JS-driven card needs the browser loop from
   `hermes-state-map` instead.
+
+## Publishing the deck
+
+- The canonical public copy lives in `snattydev/hermes-wrapped` (bilingual READMEs, skill under
+  `skill/`, generated deck + silent MP4). Keep the skill copy there in sync when this file changes.
+- Never publish the music cut: recap tracks are commercial (the 2026 one used "Ignite" by Eir Aoi,
+  Sony). Ship a silent MP4 (`ffmpeg -i full.mp4 -c:v copy -an -movflags +faststart out.mp4`) and keep
+  `build_video.py --no-music` working; the user's full cut stays local.
+- Generated HTML must reference assets relatively (`../img/...`), not `file:///home/...`: absolute
+  paths committed to a repo break on every other machine.
+- READMEs go bilingual (README.md EN default + README_ES.md) and state honestly which figures are
+  hand-collected constants in `build.py` vs regenerated from `data.json`.
 
 ## Related skills
 
