@@ -1,6 +1,6 @@
 ---
 name: hermes-wrapped
-version: 1.1.0
+version: 1.2.0
 author: Santi, Shinon
 license: MIT
 tags: [hermes, recap, wrapped, deck, render, video, grok-imagine]
@@ -31,6 +31,14 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
   type a number directly into card copy: the same figure is often quoted
   twice (a list AND a footer), and a hand-typed copy drifts from the
   generated one. If a number has no source query, drop it or go read it.
+- **Prose claims are data too.** Hand-written factual claims in card copy —
+  superlatives ("el más corto"), counts of keystrokes or characters,
+  per-word chip frequencies, category headings — must be re-checked with a
+  read-only DB query immediately before the final render. Copy is authored
+  ahead of the last data pass and silently drifts (a card shipped claiming
+  "tres teclas" for a two-character message, and an "el más corto" that a
+  one-character message disproved). Verify the claim, not just the numbers
+  around it.
 - When a figure is a subset of one quoted on another card, qualify it in
   the card copy (e.g. "SESIONES HIJAS de N"): a bare subset reads as a
   contradiction in every later review pass, human and vision alike.
@@ -192,6 +200,15 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
 - Chrome headless screenshots are static: `--virtual-time-budget=4000` is
   enough for CSS-only cards; any JS-driven card needs the browser loop from
   `hermes-state-map` instead.
+- The state DB is not immutable: after a snapshot, maintenance can prune or
+  re-timestamp rows (months shift, totals drop). A published deck's truth is
+  its frozen `data.json`; never re-derive a published card from the live DB
+  later. And never hard-code chip counts ("hola ×27") that are not in
+  `data.json` — if a count has no snapshot source, show the item without the
+  number.
+- Subset wordings need the same care as numbers: "una sola palabra" over
+  chips like `2` or `.ñ` is a contradiction a reader catches; qualify it
+  ("…o casi") or fix the label.
 
 ## Publishing the deck
 
@@ -204,6 +221,13 @@ as `hermes-state-map`, but slide-shaped instead of map-shaped.
   paths committed to a repo break on every other machine.
 - READMEs go bilingual (README.md EN default + README_ES.md) and state honestly which figures are
   hand-collected constants in `build.py` vs regenerated from `data.json`.
+- After publishing, a fix regenerates BOTH copies in one pass: patch
+  `build.py` in the repo, run the full pipeline plus `build_video.py
+  --no-music`, commit and push; then `rsync -a --delete --exclude .git
+  repo/ ~/Documents/hermes-wrapped-<year>/` and re-run
+  `WRAPPED_MUSIC=<track> python3 build_video.py` there for the full cut.
+  The Documents folder is the copy the user posts; fixing only one copy
+  ships a stale video to whichever end got missed.
 
 ## Related skills
 

@@ -458,15 +458,17 @@ card("14-telegraficos", "B2", f"""
   <div class="pill ghost">Bonus · economía del lenguaje</div>
   <div style="height:40px"></div>
   <h2 style="font-size:86px">{HAB['one_word']} mensajes<br>de <span class="grad">una sola palabra</span></h2>
-  <div style="height:52px"></div>
+  <div class="mono" style="font-size:26px;letter-spacing:.06em;color:rgba(255,255,255,.45);margin-top:20px">…o casi: también entraron un “2” y un “.ñ”</div>
+  <div style="height:44px"></div>
   <div class="samples">
-    <span class="chip">hola<i>×27</i></span>
-    <span class="chip">listo<i>×12</i></span>
-    <span class="chip">ya<i>×3</i></span>
-    <span class="chip">ok<i>×2</i></span>
-    <span class="chip">dale<i>×2</i></span>
+    <span class="chip">hola</span>
+    <span class="chip">listo</span>
+    <span class="chip">ya</span>
+    <span class="chip">continúa</span>
+    <span class="chip">ok</span>
+    <span class="chip">dale</span>
+    <span class="chip">resumime</span>
     <span class="chip">2</span>
-    <span class="chip">1</span>
     <span class="chip">.ñ</span>
   </div>
   <div class="spacer"></div>
